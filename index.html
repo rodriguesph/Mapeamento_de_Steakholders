@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matriz de Stakeholders - ESG Social</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .section {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+
+        h2 {
+            color: #764ba2;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        p {
+            line-height: 1.6;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #95a5a6, #7f8c8d);
+        }
+
+        .matriz-container {
+            position: relative;
+            width: 600px;
+            height: 600px;
+            margin: 30px auto;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+        }
+
+        .quadrante {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9em;
+            text-align: center;
+            background: rgba(255,255,255,0.5);
+        }
+
+        .q1 { top: 0; right: 0; background: rgba(46, 204, 113, 0.1); }
+        .q2 { top: 0; left: 0; background: rgba(241, 196, 15, 0.1); }
+        .q3 { bottom: 0; left: 0; background: rgba(155, 89, 182, 0.1); }
+        .q4 { bottom: 0; right: 0; background: rgba(231, 76, 60, 0.1); }
+
+        .stakeholder {
+            position: absolute;
+            background: #667eea;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+            font-weight: 500;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .stakeholder:hover {
+            transform: scale(1.1);
+            background: #764ba2;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(118, 75, 162, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(118, 75, 162, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(118, 75, 162, 0); }
+        }
+
+        #gerente { top: 25%; right: 25%; }
+        #fornecedor { bottom: 35%; left: 25%; }
+
+        .eixos {
+            position: absolute;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .eixo-x { bottom: -40px; right: 50%; transform: translateX(50%); }
+        .eixo-y { left: -120px; top: 50%; transform: translateY(-50%) rotate(-90deg); }
+
+        .labels {
+            position: absolute;
+            font-size: 0.8em;
+            color: #666;
+        }
+
+        .label-alto-poder { top: -25px; left: 50%; transform: translateX(-50%); }
+        .label-baixo-poder { bottom: -25px; left: 50%; transform: translateX(-50%); }
+        .label-alto-interesse { right: -80px; top: 50%; transform: translateY(-50%); }
+        .label-baixo-interesse { left: -80px; top: 50%; transform: translateY(-50%); }
+
+        .popup {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            animation: fadeIn 0.3s;
+        }
+
+        .popup-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+        .button-group {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .etapas {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .etapa {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .congratulations {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #667eea;
+            animation: fall 3s linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .dica {
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        ul {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Seção 1: Introdução -->
+        <div class="section active" id="section1">
+            <h1>🎯 Matriz de Poder vs Nível de Interesse</h1>
+            
+            <h2>O que é?</h2>
+            <p>A <strong>Matriz de Poder versus Nível de Interesse</strong> é uma ferramenta estratégica desenvolvida por Johnson, Scholes e Whittington (2011) para analisar e classificar stakeholders de uma organização.</p>
+            
+            <h3>📊 Como funciona?</h3>
+            <p>A matriz classifica os stakeholders em <strong>quatro quadrantes</strong> com base em duas dimensões:</p>
+            <ul>
+                <li><strong>Eixo X:</strong> Nível de Interesse (baixo → alto)</li>
+                <li><strong>Eixo Y:</strong> Nível de Poder (baixo → alto)</li>
+            </ul>
+
+            <h3>🔍 Os Quatro Quadrantes</h3>
+            <ul>
+                <li><strong>Baixo Poder, Baixo Interesse:</strong> "Mínimo Esforço" - Monitoramento básico</li>
+                <li><strong>Baixo Poder, Alto Interesse:</strong> "Manter Informados" - Comunicação regular</li>
+                <li><strong>Alto Poder, Baixo Interesse:</strong> "Manter Satisfeitos" - Engajamento cuidadoso</li>
+                <li><strong>Alto Poder, Alto Interesse:</strong> "Gerenciar de Perto" - Colaboração ativa</li>
+            </ul>
+
+            <h3>🎯 Aplicação no ESG</h3>
+            <p>No contexto do <strong>pilar social do ESG</strong>, esta matriz é fundamental para:</p>
+            <ul>
+                <li>Identificar stakeholders críticos para questões sociais</li>
+                <li>Desenvolver estratégias de engajamento adequadas</li>
+                <li>Priorizar ações de impacto social</li>
+                <li>Gerenciar expectativas e riscos sociais</li>
+            </ul>
+
+            <div class="button-group">
+                <button class="btn" onclick="showSection(2)">Veja um Exemplo 👀</button>
+            </div>
+        </div>
+
+        <!-- Seção 2: Exemplo da Matriz -->
+        <div class="section" id="section2">
+            <h1>📋 Exemplo Prático: Cervejaria Regional XYZ</h1>
+            
+            <p>Veja como dois stakeholders diferentes se posicionam na matriz. <strong>Clique nos stakeholders</strong> para ver detalhes!</p>
+            
+            <div class="matriz-container">
+                <!-- Quadrantes -->
+                <div class="quadrante q1">
+                    <strong>GERENCIAR DE PERTO</strong><br>
+                    Alto Poder + Alto Interesse
+                </div>
+                <div class="quadrante q2">
+                    <strong>MANTER SATISFEITOS</strong><br>
+                    Alto Poder + Baixo Interesse
+                </div>
+                <div class="quadrante q3">
+                    <strong>MÍNIMO ESFORÇO</strong><br>
+                    Baixo Poder + Baixo Interesse
+                </div>
+                <div class="quadrante q4">
+                    <strong>MANTER INFORMADOS</strong><br>
+                    Baixo Poder + Alto Interesse
+                </div>
+
+                <!-- Stakeholders -->
+                <div class="stakeholder" id="gerente" onclick="showPopup('gerentePopup')">
+                    👨‍💼 Gerente de Fábrica
+                </div>
+                <div class="stakeholder" id="fornecedor" onclick="showPopup('fornecedorPopup')">
+                    🌾 Fornecedor de Cevada
+                </div>
+
+                <!-- Eixos e Labels -->
+                <div class="eixos eixo-x">Nível de Interesse →</div>
+                <div class="eixos eixo-y">Nível de Poder</div>
+                
+                <div class="labels label-alto-poder">Alto Poder</div>
+                <div class="labels label-baixo-poder">Baixo Poder</div>
+                <div class="labels label-alto-interesse">Alto Interesse</div>
+                <div class="labels label-baixo-interesse">Baixo Interesse</div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-secondary" onclick="showSection(1)">← Voltar</button>
+                <button class="btn" onclick="showSection(3)">Agora é sua vez! 🚀</button>
+            </div>
+        </div>
+
+        <!-- Seção 3: Enunciado -->
+        <div class="section" id="section3">
+            <h1>📋 Sua Missão: Mapeamento de Stakeholders</h1>
+            
+            <h2>🎯 Objetivo</h2>
+            <p>Aplicar a Matriz de Poder versus Nível de Interesse para mapear stakeholders e desenvolver estratégias de engajamento focadas no pilar social da empresa fictícia estudada, considerando o contexto já analisado de legislação trabalhista, segurança do trabalho, CIPA e inclusão de pessoas com deficiência ou altas habilidades.</p>
+
+            <h2>📚 Contexto</h2>
+            <p>Com base no caso da empresa fictícia já estudado, vocês identificaram diversos aspectos positivos e negativos relacionados ao pilar social. Agora é momento de analisar como diferentes grupos de interesse (stakeholders) são impactados por essas práticas e como podem influenciar as decisões da empresa.</p>
+
+            <div class="dica">
+                <h3>💡 Dica Importante</h3>
+                <p>Lembrem-se de que o pilar social do ESG vai além do cumprimento legal - envolve criar valor compartilhado e impacto positivo na sociedade!</p>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-secondary" onclick="showSection(2)">← Voltar</button>
+                <button class="btn" onclick="showSection(4)">Etapa 01 📝</button>
+            </div>
+        </div>
+
+        <!-- Seção 4: Entregáveis e Trilha -->
+        <div class="section" id="section4">
+            <h1>📊 Entregáveis e Trilha de Aprendizagem</h1>
+            
+            <h2>🎯 Entregáveis Finais</h2>
+            <div style="background: #e8f5e8; padding: 20px; border-radius: 10px; margin: 20px 0; border-left: 4px solid #27ae60;">
+                <ol>
+                    <li><strong>Matriz visual</strong> com stakeholders posicionados</li>
+                    <li><strong>Quadro de análise</strong> com expectativas e estratégias</li>
+                    <li><strong>Plano de ação</strong> com 3 iniciativas prioritárias detalhadas</li>
+                    <li><strong>Justificativas</strong> para todas as classificações e escolhas</li>
+                </ol>
+            </div>
+
+            <h2>📝 Trilha de Aprendizagem</h2>
+            <p><strong>Material:</strong> Cartolina fornecida pelo professor</p>
+            
+            <div class="etapas">
+                <div class="etapa">
+                    <h3>🔍 ETAPA 1: Identificação dos Stakeholders</h3>
+                    <p>Identifique <strong>pelo menos 8 stakeholders</strong> relevantes para o pilar social da empresa, considerando:</p>
+                    <ul>
+                        <li>Stakeholders internos e externos</li>
+                        <li>Grupos diretamente e indiretamente impactados pelas práticas sociais</li>
+                        <li>Entidades reguladoras e fiscalizadoras</li>
+                    </ul>
+                </div>
+
+                <div class="etapa">
+                    <h3>📊 ETAPA 2: Mapeamento na Matriz</h3>
+                    <p>Posicione cada stakeholder na Matriz de Poder versus Nível de Interesse, justificando:</p>
+                    <ul>
+                        <li><strong>Nível de Poder:</strong> Capacidade de influenciar decisões da empresa</li>
+                        <li><strong>Nível de Interesse:</strong> Grau de preocupação com as questões sociais da empresa</li>
+                    </ul>
+                </div>
+
+                <div class="etapa">
+                    <h3>🎯 ETAPA 3: Análise das Expectativas</h3>
+                    <p>Para cada stakeholder mapeado, descreva:</p>
+                    <ul>
+                        <li><strong>Principais expectativas</strong> relacionadas ao pilar social</li>
+                        <li><strong>Riscos</strong> caso essas expectativas não sejam atendidas</li>
+                        <li><strong>Oportunidades</strong> de criação de valor mútuo</li>
+                    </ul>
+                </div>
+
+                <div class="etapa">
+                    <h3>🚀 ETAPA 4: Estratégias de Engajamento</h3>
+                    <p>Com base no posicionamento na matriz, desenvolva:</p>
+                    <ul>
+                        <li><strong>Mínimo Esforço:</strong> Ações de monitoramento</li>
+                        <li><strong>Manter Informados:</strong> Estratégias de comunicação</li>
+                        <li><strong>Manter Satisfeitos:</strong> Táticas de relacionamento</li>
+                        <li><strong>Gerenciar de Perto:</strong> Iniciativas de parceria estratégica</li>
+                    </ul>
+                    <p><strong>Priorize 3 ações de alto impacto</strong> que atendam stakeholders críticos e melhorem aspectos sociais deficientes.</p>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-secondary" onclick="showSection(3)">← Voltar</button>
+                <button class="btn" onclick="showCongratulations()">Concluir 🎉</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popups -->
+    <div class="popup" id="gerentePopup" onclick="closePopup('gerentePopup')">
+        <div class="popup-content" onclick="event.stopPropagation()">
+            <span class="close" onclick="closePopup('gerentePopup')">&times;</span>
+            <h2>👨‍   Gerente de Fábrica</h2>
+            
+            <h3>   Posicionamento: Alto Poder + Alto Interesse</h3>
+            
+            <h4>⚡ Justificativa do Alto Poder:</h4>
+            <ul>
+                <li>Autoridade direta sobre condições de trabalho na fábrica</li>
+                <li>Capacidade de implementar ou bloquear políticas de segurança</li>
+                <li>Influência direta nas decisões de contratação e demissão</li>
+                <li>Controle sobre treinamentos e capacitação da equipe</li>
+            </ul>
+
+            <h4>🎯 Justificativa do Alto Interesse:</h4>
+            <ul>
+                <li>Responsável direto pelos indicadores de segurança do trabalho</li>
+                <li>Pressão por metas de produtividade que impactam bem-estar dos funcionários</li>
+                <li>Avaliação profissional vinculada ao clima organizacional da fábrica</li>
+                <li>Preocupação com turnover e absenteísmo da equipe</li>
+            </ul>
+
+            <h4>🔧 Estratégia: "Gerenciar de Perto"</h4>
+            <p>Reuniões mensais, participação no comitê de segurança, orçamento dedicado para bem-estar e programa de capacitação gerencial.</p>
+        </div>
+    </div>
+
+    <div class="popup" id="fornecedorPopup" onclick="closePopup('fornecedorPopup')">
+        <div class="popup-content" onclick="event.stopPropagation()">
+            <span class="close" onclick="closePopup('fornecedorPopup')">&times;</span>
+            <h2>🌾 Fornecedor de Cevada</h2>
+            
+            <h3>📍 Posicionamento: Médio Poder + Baixo Interesse</h3>
+            
+            <h4>⚡ Justificativa do Médio Poder:</h4>
+            <ul>
+                <li>Fornece insumo crítico para a produção (60% da cevada)</li>
+                <li>Capacidade de interromper fornecimento em caso de conflitos</li>
+                <li>Influência sobre preços e prazos de entrega</li>
+                <li>Relacionamento consolidado e conhecimento técnico específico</li>
+            </ul>
+
+            <h4>🎯 Justificativa do Baixo Interesse:</h4>
+            <ul>
+                <li>Foco principal na comercialização e rentabilidade agrícola</li>
+                <li>Menor preocupação direta com práticas sociais internas da cervejaria</li>
+                <li>Interesse limitado em questões trabalhistas da indústria</li>
+                <li>Prioridade nas próprias questões sociais rurais</li>
+            </ul>
+
+            <h4>🔧 Estratégia: "Manter Satisfeitos"</h4>
+            <p>Comunicação trimestral, visitas técnicas, parcerias pontuais em ações comunitárias e programa "Cevada Social" para capacitação rural.</p>
+        </div>
+    </div>
+
+    <!-- Popup de Parabéns -->
+    <div class="popup" id="congratulationsPopup">
+        <div class="popup-content congratulations">
+            <h1>🎉 Parabéns!</h1>
+            <h2>Você completou o desafio!</h2>
+            <p>Agora você está preparado para aplicar a Matriz de Poder vs Nível de Interesse em situações reais e desenvolver estratégias eficazes de engajamento de stakeholders no pilar social do ESG.</p>
+            <button class="btn" onclick="closePopup('congratulationsPopup')">Fechar</button>
+        </div>
+    </div>
+
+    <script>
+        function showSection(sectionNumber) {
+            // Esconde todas as seções
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(section => section.classList.remove('active'));
+            
+            // Mostra a seção desejada
+            document.getElementById(`section${sectionNumber}`).classList.add('active');
+        }
+
+        function showPopup(popupId) {
+            document.getElementById(popupId).style.display = 'block';
+        }
+
+        function closePopup(popupId) {
+            document.getElementById(popupId).style.display = 'none';
+        }
+
+        function showCongratulations() {
+            createConfetti();
+            showPopup('congratulationsPopup');
+        }
+
+        function createConfetti() {
+            const colors = ['#667eea', '#764ba2', '#f39c12', '#e67e22', '#27ae60'];
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 3 + 's';
+                    confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 5000);
+                }, i * 100);
+            }
+        }
+
+        // Fechar popup com ESC
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                const popups = document.querySelectorAll('.popup');
+                popups.forEach(popup => {
+                    if (popup.style.display === 'block') {
+                        popup.style.display = 'none';
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
