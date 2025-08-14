@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Matriz de Stakeholders - ESG Social</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <style>
         * {
             margin: 0;
@@ -48,6 +49,7 @@
             margin-bottom: 30px;
             font-size: 2.5em;
             font-weight: 300;
+            text-transform: uppercase;
         }
 
         h2 {
@@ -86,8 +88,19 @@
             box-shadow: 0 15px 30px rgba(0,0,0,0.2);
         }
 
+        .btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+        }
+
         .btn-secondary {
             background: linear-gradient(45deg, #95a5a6, #7f8c8d);
+        }
+
+        .btn-info {
+            background: linear-gradient(45deg, #3498db, #2980b9);
         }
 
         .matriz-container {
@@ -186,7 +199,7 @@
             background: white;
             padding: 30px;
             border-radius: 15px;
-            max-width: 600px;
+            max-width: 700px;
             max-height: 80vh;
             overflow-y: auto;
             box-shadow: 0 20px 40px rgba(0,0,0,0.3);
@@ -219,10 +232,69 @@
 
         .etapa {
             margin-bottom: 20px;
-            padding: 15px;
+            padding: 20px;
             background: white;
             border-radius: 8px;
             border-left: 4px solid #667eea;
+            display: none;
+        }
+
+        .etapa.active {
+            display: block;
+            animation: slideIn 0.5s ease-in-out;
+        }
+
+        .etapa.completed {
+            border-left-color: #27ae60;
+            background: #f8fff8;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .form-group textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            resize: vertical;
+        }
+
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #ecf0f1;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.5s ease;
         }
 
         .congratulations {
@@ -257,6 +329,31 @@
             margin: 20px 0;
         }
 
+        .empresa-info {
+            background: #e8f4fd;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #3498db;
+        }
+
+        .empresa-section {
+            margin-bottom: 20px;
+        }
+
+        .empresa-section h4 {
+            color: #2980b9;
+            margin-bottom: 10px;
+        }
+
+        .problema-destaque {
+            background: #ffe6e6;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #e74c3c;
+            margin: 10px 0;
+        }
+
         ul {
             margin-left: 20px;
             margin-bottom: 15px;
@@ -265,13 +362,30 @@
         li {
             margin-bottom: 8px;
         }
+
+        .step-indicator {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .step-number {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            line-height: 30px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <!-- Seção 1: Introdução -->
         <div class="section active" id="section1">
-            <h1>🎯 Matriz de Poder vs Nível de Interesse</h1>
+            <h1>🎯 MATRIZ DE PODER VS NÍVEL DE INTERESSE</h1>
             
             <h2>O que é?</h2>
             <p>A <strong>Matriz de Poder versus Nível de Interesse</strong> é uma ferramenta estratégica desenvolvida por Johnson, Scholes e Whittington (2011) para analisar e classificar stakeholders de uma organização.</p>
@@ -307,7 +421,7 @@
 
         <!-- Seção 2: Exemplo da Matriz -->
         <div class="section" id="section2">
-            <h1>📋 Exemplo Prático: Cervejaria Regional XYZ</h1>
+            <h1>📋 EXEMPLO PRÁTICO: CERVEJARIA REGIONAL XYZ</h1>
             
             <p>Veja como dois stakeholders diferentes se posicionam na matriz. <strong>Clique nos stakeholders</strong> para ver detalhes!</p>
             
@@ -356,13 +470,17 @@
 
         <!-- Seção 3: Enunciado -->
         <div class="section" id="section3">
-            <h1>📋 Sua Missão: Mapeamento de Stakeholders</h1>
+            <h1>📋 SUA MISSÃO: MAPEAMENTO DE STAKEHOLDERS</h1>
             
             <h2>🎯 Objetivo</h2>
             <p>Aplicar a Matriz de Poder versus Nível de Interesse para mapear stakeholders e desenvolver estratégias de engajamento focadas no pilar social da empresa fictícia estudada, considerando o contexto já analisado de legislação trabalhista, segurança do trabalho, CIPA e inclusão de pessoas com deficiência ou altas habilidades.</p>
 
             <h2>📚 Contexto</h2>
             <p>Com base no caso da empresa fictícia já estudado, vocês identificaram diversos aspectos positivos e negativos relacionados ao pilar social. Agora é momento de analisar como diferentes grupos de interesse (stakeholders) são impactados por essas práticas e como podem influenciar as decisões da empresa.</p>
+
+            <div class="button-group">
+                <button class="btn btn-info" onclick="showPopup('casoPopup')">Relembre o Caso Aqui 📋</button>
+            </div>
 
             <div class="dica">
                 <h3>💡 Dica Importante</h3>
@@ -371,73 +489,100 @@
 
             <div class="button-group">
                 <button class="btn btn-secondary" onclick="showSection(2)">← Voltar</button>
-                <button class="btn" onclick="showSection(4)">Etapa 01 📝</button>
+                <button class="btn" onclick="showSection(4)">Etapas 📝</button>
             </div>
         </div>
 
-        <!-- Seção 4: Entregáveis e Trilha -->
+        <!-- Seção 4: Etapas Progressivas -->
         <div class="section" id="section4">
-            <h1>📊 Entregáveis e Trilha de Aprendizagem</h1>
+            <h1>📝 TRILHA DE APRENDIZAGEM</h1>
             
-            <h2>🎯 Entregáveis Finais</h2>
-            <div style="background: #e8f5e8; padding: 20px; border-radius: 10px; margin: 20px 0; border-left: 4px solid #27ae60;">
-                <ol>
-                    <li><strong>Matriz visual</strong> com stakeholders posicionados</li>
-                    <li><strong>Quadro de análise</strong> com expectativas e estratégias</li>
-                    <li><strong>Plano de ação</strong> com 3 iniciativas prioritárias detalhadas</li>
-                    <li><strong>Justificativas</strong> para todas as classificações e escolhas</li>
-                </ol>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
             </div>
 
-            <h2>📝 Trilha de Aprendizagem</h2>
-            <p><strong>Material:</strong> Cartolina fornecida pelo professor</p>
-            
+            <div class="step-indicator">
+                <span class="step-number" id="stepNumber">1</span>
+                <span id="stepTitle">Identificação dos Stakeholders</span>
+            </div>
+
             <div class="etapas">
-                <div class="etapa">
+                <!-- Etapa 1 -->
+                <div class="etapa active" id="etapa1">
                     <h3>🔍 ETAPA 1: Identificação dos Stakeholders</h3>
-                    <p>Identifique <strong>pelo menos 8 stakeholders</strong> relevantes para o pilar social da empresa, considerando:</p>
+                    <p>Identifique <strong>pelo menos 8 stakeholders</strong> relevantes para o pilar social da Jeans Azul Ltda., considerando:</p>
                     <ul>
                         <li>Stakeholders internos e externos</li>
                         <li>Grupos diretamente e indiretamente impactados pelas práticas sociais</li>
                         <li>Entidades reguladoras e fiscalizadoras</li>
                     </ul>
+                    
+                    <div class="form-group">
+                        <label for="stakeholders">Liste os stakeholders identificados (mínimo 8):</label>
+                        <textarea id="stakeholders" placeholder="Ex: 1. Funcionárias da produção&#10;2. Sindicato dos trabalhadores têxteis&#10;3. Ministério do Trabalho&#10;4. Comunidade local&#10;5. Fornecedores de matéria-prima&#10;6. Clientes finais&#10;7. ONGs de direitos das mulheres&#10;8. Investidores/acionistas"></textarea>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="btn" onclick="nextStep(1)">Próxima Etapa →</button>
+                    </div>
                 </div>
 
-                <div class="etapa">
+                <!-- Etapa 2 -->
+                <div class="etapa" id="etapa2">
                     <h3>📊 ETAPA 2: Mapeamento na Matriz</h3>
-                    <p>Posicione cada stakeholder na Matriz de Poder versus Nível de Interesse, justificando:</p>
-                    <ul>
-                        <li><strong>Nível de Poder:</strong> Capacidade de influenciar decisões da empresa</li>
-                        <li><strong>Nível de Interesse:</strong> Grau de preocupação com as questões sociais da empresa</li>
-                    </ul>
+                    <p>Para cada stakeholder identificado, justifique seu posicionamento na matriz:</p>
+                    
+                    <div class="form-group">
+                        <label for="mapeamento">Posicionamento dos stakeholders (Poder vs Interesse):</label>
+                        <textarea id="mapeamento" placeholder="Para cada stakeholder, justifique:&#10;&#10;Ex: Funcionárias da produção&#10;- Nível de Poder: BAIXO - Não têm autoridade para tomar decisões estratégicas&#10;- Nível de Interesse: ALTO - São diretamente impactadas pelas políticas sociais&#10;- Quadrante: Manter Informados&#10;&#10;Repita para todos os 8+ stakeholders..."></textarea>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="previousStep(2)">← Etapa Anterior</button>
+                        <button class="btn" onclick="nextStep(2)">Próxima Etapa →</button>
+                    </div>
                 </div>
 
-                <div class="etapa">
+                <!-- Etapa 3 -->
+                <div class="etapa" id="etapa3">
                     <h3>🎯 ETAPA 3: Análise das Expectativas</h3>
-                    <p>Para cada stakeholder mapeado, descreva:</p>
-                    <ul>
-                        <li><strong>Principais expectativas</strong> relacionadas ao pilar social</li>
-                        <li><strong>Riscos</strong> caso essas expectativas não sejam atendidas</li>
-                        <li><strong>Oportunidades</strong> de criação de valor mútuo</li>
-                    </ul>
+                    <p>Para cada stakeholder mapeado, analise:</p>
+                    
+                    <div class="form-group">
+                        <label for="expectativas">Expectativas dos stakeholders:</label>
+                        <textarea id="expectativas" placeholder="Para cada stakeholder, descreva:&#10;&#10;Ex: Funcionárias da produção&#10;- Principais expectativas: Ambiente de trabalho seguro, salários justos, oportunidades de crescimento, políticas de inclusão&#10;- Riscos se não atendidas: Alto turnover, baixa produtividade, processos trabalhistas, greves&#10;- Oportunidades: Maior engajamento, melhoria da qualidade, redução de custos, inovação&#10;&#10;Repita para todos os stakeholders..."></textarea>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="previousStep(3)">← Etapa Anterior</button>
+                        <button class="btn" onclick="nextStep(3)">Próxima Etapa →</button>
+                    </div>
                 </div>
 
-                <div class="etapa">
+                <!-- Etapa 4 -->
+                <div class="etapa" id="etapa4">
                     <h3>🚀 ETAPA 4: Estratégias de Engajamento</h3>
-                    <p>Com base no posicionamento na matriz, desenvolva:</p>
-                    <ul>
-                        <li><strong>Mínimo Esforço:</strong> Ações de monitoramento</li>
-                        <li><strong>Manter Informados:</strong> Estratégias de comunicação</li>
-                        <li><strong>Manter Satisfeitos:</strong> Táticas de relacionamento</li>
-                        <li><strong>Gerenciar de Perto:</strong> Iniciativas de parceria estratégica</li>
-                    </ul>
-                    <p><strong>Priorize 3 ações de alto impacto</strong> que atendam stakeholders críticos e melhorem aspectos sociais deficientes.</p>
+                    <p>Desenvolva estratégias específicas para cada quadrante e priorize ações:</p>
+                    
+                    <div class="form-group">
+                        <label for="estrategias">Estratégias por quadrante:</label>
+                        <textarea id="estrategias" placeholder="MÍNIMO ESFORÇO (Baixo Poder + Baixo Interesse):&#10;- Stakeholders: [liste]&#10;- Ações: [descreva estratégias de monitoramento]&#10;&#10;MANTER INFORMADOS (Baixo Poder + Alto Interesse):&#10;- Stakeholders: [liste]&#10;- Ações: [descreva estratégias de comunicação]&#10;&#10;MANTER SATISFEITOS (Alto Poder + Baixo Interesse):&#10;- Stakeholders: [liste]&#10;- Ações: [descreva táticas de relacionamento]&#10;&#10;GERENCIAR DE PERTO (Alto Poder + Alto Interesse):&#10;- Stakeholders: [liste]&#10;- Ações: [descreva iniciativas de parceria]"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="acoes-prioritarias">3 Ações Prioritárias de Alto Impacto:</label>
+                        <textarea id="acoes-prioritarias" placeholder="1. AÇÃO PRIORITÁRIA 1:&#10;- Descrição: [detalhe a ação]&#10;- Stakeholders impactados: [liste]&#10;- Justificativa: [explique por que é prioritária]&#10;- Recursos necessários: [estime]&#10;- Resultados esperados: [descreva]&#10;&#10;2. AÇÃO PRIORITÁRIA 2:&#10;[repita a estrutura]&#10;&#10;3. AÇÃO PRIORITÁRIA 3:&#10;[repita a estrutura]"></textarea>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="previousStep(4)">← Etapa Anterior</button>
+                        <button class="btn" onclick="generatePDF()">Gerar PDF Final 📄</button>
+                    </div>
                 </div>
             </div>
 
             <div class="button-group">
-                <button class="btn btn-secondary" onclick="showSection(3)">← Voltar</button>
-                <button class="btn" onclick="showCongratulations()">Concluir 🎉</button>
+                <button class="btn btn-secondary" onclick="showSection(3)">← Voltar ao Enunciado</button>
             </div>
         </div>
     </div>
@@ -446,9 +591,9 @@
     <div class="popup" id="gerentePopup" onclick="closePopup('gerentePopup')">
         <div class="popup-content" onclick="event.stopPropagation()">
             <span class="close" onclick="closePopup('gerentePopup')">&times;</span>
-            <h2>👨‍   Gerente de Fábrica</h2>
+            <h2>👨‍💼 Gerente de Fábrica</h2>
             
-            <h3>   Posicionamento: Alto Poder + Alto Interesse</h3>
+            <h3>📍 Posicionamento: Alto Poder + Alto Interesse</h3>
             
             <h4>⚡ Justificativa do Alto Poder:</h4>
             <ul>
@@ -499,26 +644,364 @@
         </div>
     </div>
 
+    <!-- Popup do Caso -->
+    <div class="popup" id="casoPopup" onclick="closePopup('casoPopup')">
+        <div class="popup-content" onclick="event.stopPropagation()">
+            <span class="close" onclick="closePopup('casoPopup')">&times;</span>
+            <h2>📋 Caso: Jeans Azul Ltda.</h2>
+            
+            <div class="empresa-info">
+                <div class="empresa-section">
+                    <h4>🏭 Breve História da Indústria</h4>
+                    <p>A <strong>Jeans Azul Ltda.</strong> foi fundada em 2012 por Maria Silva, uma empreendedora visionária que identificou uma oportunidade no mercado de jeans de alta qualidade. Começando com apenas 10 funcionários em um pequeno galpão, a empresa cresceu rapidamente, expandindo suas operações para incluir a produção completa de calças jeans, desde a confecção do tecido até a lavagem final. Hoje, com <strong>120 funcionários</strong>, a Jeans Azul é reconhecida como uma das principais produtoras de jeans da região.</p>
+                </div>
+
+                <div class="empresa-section">
+                    <h4>🎯 Missão</h4>
+                    <p>Produzir calças jeans de alta qualidade, combinando tradição artesanal com tecnologia moderna, para vestir nossos clientes com conforto e estilo.</p>
+                </div>
+
+                <div class="empresa-section">
+                    <h4>🔮 Visão</h4>
+                    <p>Ser reconhecida como a marca de jeans mais inovadora e sustentável do Brasil até 2030.</p>
+                </div>
+
+                <div class="empresa-section">
+                    <h4>💎 Valores</h4>
+                    <ul>
+                        <li>Qualidade em cada costura</li>
+                        <li>Inovação constante</li>
+                        <li>Respeito ao meio ambiente</li>
+                        <li>Valorização da equipe</li>
+                        <li>Compromisso com a comunidade</li>
+                    </ul>
+                </div>
+
+                <div class="empresa-section problema-destaque">
+                    <h4>⚠️ Plano de Carreira (PROBLEMÁTICO)</h4>
+                    <ol>
+                        <li>Todos os funcionários iniciam como aprendizes, independentemente de sua experiência prévia</li>
+                        <li><strong>Promoções são baseadas exclusivamente no tempo de serviço</strong>, sem considerar desempenho ou habilidades</li>
+                        <li>Apenas funcionários com mais de 5 anos de empresa podem se candidatar a cargos de liderança</li>
+                        <li>Não há plano de sucessão para cargos executivos, que são preenchidos externamente</li>
+                        <li><strong>Reajustes salariais ocorrem a cada 3 anos</strong>, sem considerar a inflação ou o mercado</li>
+                    </ol>
+                </div>
+
+                <div class="empresa-section">
+                    <h4>📚 Plano de Desenvolvimento de Funcionários (POSITIVO)</h4>
+                    <ol>
+                        <li>Programa de mentoria interna para novos colaboradores</li>
+                        <li>Cursos online de atualização em técnicas de costura e tendências da moda</li>
+                        <li>Workshops semestrais sobre sustentabilidade na indústria têxtil</li>
+                        <li>Incentivo à participação em feiras e eventos do setor</li>
+                        <li>Programa de bolsas parciais para cursos técnicos relacionados à área</li>
+                    </ol>
+                </div>
+
+                <div class="empresa-section">
+                    <h4>🌱 Plano de Amenização de Impacto de Vizinhança (POSITIVO)</h4>
+                    <ol>
+                        <li>Implementação de sistema de tratamento de efluentes para reduzir a poluição hídrica</li>
+                        <li>Instalação de filtros nas chaminés para minimizar a emissão de partículas</li>
+                        <li>Criação de uma área verde no entorno da fábrica como barreira acústica</li>
+                        <li>Estabelecimento de horários de carga e descarga para reduzir o impacto no tráfego local</li>
+                    </ol>
+                </div>
+
+                <div class="empresa-section problema-destaque">
+                    <h4>🚨 Política de Contratação e Inclusão (MUITO PROBLEMÁTICA)</h4>
+                    <p>A Jeans Azul Ltda. preza pela qualidade e delicadeza na produção de suas peças. Por isso, nossa política de contratação é <strong>focada exclusivamente em mulheres</strong>, que possuem naturalmente as habilidades necessárias para o trabalho minucioso de costura e acabamento. Acreditamos que um ambiente de trabalho exclusivamente feminino promove maior harmonia e produtividade.</p>
+                    
+                    <h5>Processo de Seleção:</h5>
+                    <ol>
+                        <li>Recrutamento através de indicações das funcionárias atuais</li>
+                        <li>Entrevistas conduzidas exclusivamente por gerentes mulheres</li>
+                        <li>Testes práticos de costura e acabamento</li>
+                        <li>Avaliação de disponibilidade para horas extras e trabalho nos fins de semana</li>
+                        <li><strong>Preferência por candidatas entre 18 e 35 anos, sem filhos</strong></li>
+                    </ol>
+                    
+                    <p                    <p><strong>⚠️ A empresa não possui cotas para contratação de grupos minoritários.</strong></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Popup de Parabéns -->
     <div class="popup" id="congratulationsPopup">
         <div class="popup-content congratulations">
-            <h1>🎉 Parabéns!</h1>
-            <h2>Você completou o desafio!</h2>
-            <p>Agora você está preparado para aplicar a Matriz de Poder vs Nível de Interesse em situações reais e desenvolver estratégias eficazes de engajamento de stakeholders no pilar social do ESG.</p>
+            <h1>🎉 PARABÉNS!</h1>
+            <h2>Você completou todas as etapas!</h2>
+            <p>Seu PDF foi gerado com sucesso! Agora você está preparado para aplicar a Matriz de Poder vs Nível de Interesse em situações reais e desenvolver estratégias eficazes de engajamento de stakeholders no pilar social do ESG.</p>
             <button class="btn" onclick="closePopup('congratulationsPopup')">Fechar</button>
         </div>
     </div>
 
     <script>
-        function showSection(sectionNumber) {
-            // Esconde todas as seções
-            const sections = document.querySelectorAll('.section');
-            sections.forEach(section => section.classList.remove('active'));
-            
-            // Mostra a seção desejada
-            document.getElementById(`section${sectionNumber}`).classList.add('active');
+        // Variáveis globais
+        let currentStep = 1;
+        const totalSteps = 4;
+        let responses = {};
+
+        // Carregar dados salvos ao inicializar
+        window.onload = function() {
+            loadSavedData();
+            updateProgress();
+        };
+
+        // Salvar dados no localStorage
+        function saveData() {
+            responses = {
+                stakeholders: document.getElementById('stakeholders')?.value || '',
+                mapeamento: document.getElementById('mapeamento')?.value || '',
+                expectativas: document.getElementById('expectativas')?.value || '',
+                estrategias: document.getElementById('estrategias')?.value || '',
+                acoesPrioritarias: document.getElementById('acoes-prioritarias')?.value || ''
+            };
+            localStorage.setItem('esgStakeholderData', JSON.stringify(responses));
         }
 
+        // Carregar dados salvos
+        function loadSavedData() {
+            const savedData = localStorage.getItem('esgStakeholderData');
+            if (savedData) {
+                responses = JSON.parse(savedData);
+                
+                // Preencher campos se existirem
+                if (document.getElementById('stakeholders')) document.getElementById('stakeholders').value = responses.stakeholders || '';
+                if (document.getElementById('mapeamento')) document.getElementById('mapeamento').value = responses.mapeamento || '';
+                if (document.getElementById('expectativas')) document.getElementById('expectativas').value = responses.expectativas || '';
+                if (document.getElementById('estrategias')) document.getElementById('estrategias').value = responses.estrategias || '';
+                if (document.getElementById('acoes-prioritarias')) document.getElementById('acoes-prioritarias').value = responses.acoesPrioritarias || '';
+                
+                // Determinar etapa atual baseada nos dados salvos
+                if (responses.acoesPrioritarias) currentStep = 4;
+                else if (responses.estrategias) currentStep = 4;
+                else if (responses.expectativas) currentStep = 3;
+                else if (responses.mapeamento) currentStep = 2;
+                else currentStep = 1;
+            }
+        }
+
+        // Próxima etapa (SEM VALIDAÇÃO DE CARACTERES)
+        function nextStep(step) {
+            saveData();
+            
+            // Validar apenas se há algum conteúdo (qualquer texto é aceito)
+            let currentField;
+            
+            switch(step) {
+                case 1:
+                    currentField = document.getElementById('stakeholders').value.trim();
+                    break;
+                case 2:
+                    currentField = document.getElementById('mapeamento').value.trim();
+                    break;
+                case 3:
+                    currentField = document.getElementById('expectativas').value.trim();
+                    break;
+                case 4:
+                    currentField = document.getElementById('estrategias').value.trim();
+                    break;
+            }
+            
+            // Apenas verifica se não está vazio
+            if (!currentField) {
+                alert('Por favor, preencha o campo antes de continuar.');
+                return;
+            }
+            
+            // Marcar etapa como concluída
+            document.getElementById(`etapa${step}`).classList.add('completed');
+            document.getElementById(`etapa${step}`).classList.remove('active');
+            
+            // Mostrar próxima etapa
+            if (step < totalSteps) {
+                currentStep = step + 1;
+                document.getElementById(`etapa${currentStep}`).classList.add('active');
+                updateProgress();
+                updateStepIndicator();
+            }
+        }
+
+        // Etapa anterior
+        function previousStep(step) {
+            saveData();
+            
+            document.getElementById(`etapa${step}`).classList.remove('active');
+            currentStep = step - 1;
+            document.getElementById(`etapa${currentStep}`).classList.add('active');
+            document.getElementById(`etapa${currentStep}`).classList.remove('completed');
+            
+            updateProgress();
+            updateStepIndicator();
+        }
+
+        // Atualizar barra de progresso
+        function updateProgress() {
+            const progress = ((currentStep - 1) / (totalSteps - 1)) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        // Atualizar indicador de etapa
+        function updateStepIndicator() {
+            const stepTitles = [
+                'Identificação dos Stakeholders',
+                'Mapeamento na Matriz',
+                'Análise das Expectativas',
+                'Estratégias de Engajamento'
+            ];
+            
+            document.getElementById('stepNumber').textContent = currentStep;
+            document.getElementById('stepTitle').textContent = stepTitles[currentStep - 1];
+        }
+
+        // Gerar PDF e LIMPAR CAMPOS
+        function generatePDF() {
+            saveData();
+            
+            // Validar se há conteúdo básico (sem limite de caracteres)
+            if (!responses.stakeholders.trim() || !responses.mapeamento.trim() || 
+                !responses.expectativas.trim() || !responses.estrategias.trim() || 
+                !responses.acoesPrioritarias.trim()) {
+                alert('Por favor, complete todas as etapas antes de gerar o PDF.');
+                return;
+            }
+            
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Configurações
+            const margin = 20;
+            const pageWidth = doc.internal.pageSize.width;
+            const lineHeight = 7;
+            let yPosition = margin;
+            
+            // Função para adicionar texto com quebra de linha
+            function addText(text, fontSize = 12, isBold = false) {
+                doc.setFontSize(fontSize);
+                if (isBold) doc.setFont(undefined, 'bold');
+                else doc.setFont(undefined, 'normal');
+                
+                const lines = doc.splitTextToSize(text, pageWidth - 2 * margin);
+                
+                lines.forEach(line => {
+                    if (yPosition > doc.internal.pageSize.height - margin) {
+                        doc.addPage();
+                        yPosition = margin;
+                    }
+                    doc.text(line, margin, yPosition);
+                    yPosition += lineHeight;
+                });
+                yPosition += 5; // Espaço extra após cada seção
+            }
+            
+            // Título
+            addText('MATRIZ DE STAKEHOLDERS - PILAR SOCIAL ESG', 16, true);
+            addText('Jeans Azul Ltda.', 14, true);
+            addText('Data: ' + new Date().toLocaleDateString('pt-BR'), 10);
+            yPosition += 10;
+            
+            // Etapa 1
+            addText('ETAPA 1: IDENTIFICAÇÃO DOS STAKEHOLDERS', 14, true);
+            addText(responses.stakeholders);
+            
+            // Etapa 2
+            addText('ETAPA 2: MAPEAMENTO NA MATRIZ', 14, true);
+            addText(responses.mapeamento);
+            
+            // Etapa 3
+            addText('ETAPA 3: ANÁLISE DAS EXPECTATIVAS', 14, true);
+            addText(responses.expectativas);
+            
+            // Etapa 4
+            addText('ETAPA 4: ESTRATÉGIAS DE ENGAJAMENTO', 14, true);
+            addText(responses.estrategias);
+            
+            // Ações Prioritárias
+            addText('AÇÕES PRIORITÁRIAS DE ALTO IMPACTO', 14, true);
+            addText(responses.acoesPrioritarias);
+            
+            // Salvar PDF
+            const fileName = `Matriz_Stakeholders_${new Date().toISOString().split('T')[0]}.pdf`;
+            doc.save(fileName);
+            
+            // LIMPAR TODOS OS CAMPOS APÓS GERAR PDF
+            clearAllFields();
+            
+            // Mostrar parabéns
+            createConfetti();
+            showPopup('congratulationsPopup');
+        }
+
+        // NOVA FUNÇÃO: Limpar todos os campos
+        function clearAllFields() {
+            // Limpar campos de texto
+            document.getElementById('stakeholders').value = '';
+            document.getElementById('mapeamento').value = '';
+            document.getElementById('expectativas').value = '';
+            document.getElementById('estrategias').value = '';
+            document.getElementById('acoes-prioritarias').value = '';
+            
+            // Limpar localStorage
+            localStorage.removeItem('esgStakeholderData');
+            
+            // Resetar variáveis
+            responses = {};
+            currentStep = 1;
+            
+            // Resetar interface
+            resetInterface();
+        }
+
+        // NOVA FUNÇÃO: Resetar interface
+        function resetInterface() {
+            // Esconder todas as etapas
+            for (let i = 1; i <= totalSteps; i++) {
+                document.getElementById(`etapa${i}`).classList.remove('active', 'completed');
+            }
+            
+            // Mostrar primeira etapa
+            document.getElementById('etapa1').classList.add('active');
+            
+            // Resetar progresso
+            updateProgress();
+            updateStepIndicator();
+        }
+
+        // Funções de navegação
+        function showSection(sectionNumber) {
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(section => section.classList.remove('active'));
+            document.getElementById(`section${sectionNumber}`).classList.add('active');
+            
+            // Se for a seção 4, carregar dados e mostrar etapa atual
+            if (sectionNumber === 4) {
+                loadSavedData();
+                showCurrentStep();
+                updateProgress();
+                updateStepIndicator();
+            }
+        }
+
+        // Mostrar etapa atual
+        function showCurrentStep() {
+            // Esconder todas as etapas
+            for (let i = 1; i <= totalSteps; i++) {
+                document.getElementById(`etapa${i}`).classList.remove('active', 'completed');
+            }
+            
+            // Mostrar etapas concluídas
+            for (let i = 1; i < currentStep; i++) {
+                document.getElementById(`etapa${i}`).classList.add('completed');
+            }
+            
+            // Mostrar etapa atual
+            document.getElementById(`etapa${currentStep}`).classList.add('active');
+        }
+
+        // Funções de popup
         function showPopup(popupId) {
             document.getElementById(popupId).style.display = 'block';
         }
@@ -527,11 +1010,7 @@
             document.getElementById(popupId).style.display = 'none';
         }
 
-        function showCongratulations() {
-            createConfetti();
-            showPopup('congratulationsPopup');
-        }
-
+        // Efeitos de confete
         function createConfetti() {
             const colors = ['#667eea', '#764ba2', '#f39c12', '#e67e22', '#27ae60'];
             
@@ -549,6 +1028,13 @@
                 }, i * 100);
             }
         }
+
+        // Salvar automaticamente ao digitar
+        document.addEventListener('input', function(e) {
+            if (e.target.tagName === 'TEXTAREA') {
+                saveData();
+            }
+        });
 
         // Fechar popup com ESC
         document.addEventListener('keydown', function(event) {
